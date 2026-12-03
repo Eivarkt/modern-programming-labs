@@ -1,0 +1,19 @@
+# Build results
+bin/
+obj/
+[Dd]ebug/
+[Rr]elease/
+
+# IDE
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+
+# Runtime files
+data/
+*.db
+*.db-shm
+*.db-wal
+TestResults/
