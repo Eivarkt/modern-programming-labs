@@ -15,3 +15,4 @@ OopDemo.Run();
 ModernCSharpDemo.Run();
 LinqDemo.Run();
 DelegatesDemo.Run();
+ValidationDemo.Run();
