@@ -23,5 +23,6 @@ if (app.Environment.IsDevelopment())
 
 app.MapGet("/health", () => Results.Ok(new { status = "ok" }));
 app.MapEnrollmentEndpoints();
+app.MapConsultationEndpoints(); // міні-проєкт ЛР №13–15
 
 app.Run();

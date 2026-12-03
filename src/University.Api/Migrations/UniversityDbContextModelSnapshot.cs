@@ -17,6 +17,73 @@ namespace University.Api.Migrations
 #pragma warning disable 612, 618
             modelBuilder.HasAnnotation("ProductVersion", "10.0.15");
 
+            modelBuilder.Entity("University.Api.Data.ConsultationBookingRow", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("BookedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("ConsultationRowId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("StudentEmail")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("StudentName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ConsultationRowId", "StudentEmail")
+                        .IsUnique();
+
+                    b.ToTable("ConsultationBookings", (string)null);
+                });
+
+            modelBuilder.Entity("University.Api.Data.ConsultationRow", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Capacity")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<Guid?>("CourseRowId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("StartsAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("TeacherName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Topic")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CourseRowId");
+
+                    b.ToTable("Consultations", (string)null);
+                });
+
             modelBuilder.Entity("University.Api.Data.CourseRow", b =>
                 {
                     b.Property<Guid>("Id")
@@ -113,6 +180,25 @@ namespace University.Api.Migrations
                     b.ToTable("Enrollments", (string)null);
                 });
 
+            modelBuilder.Entity("University.Api.Data.ConsultationBookingRow", b =>
+                {
+                    b.HasOne("University.Api.Data.ConsultationRow", "Consultation")
+                        .WithMany("Bookings")
+                        .HasForeignKey("ConsultationRowId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Consultation");
+                });
+
+            modelBuilder.Entity("University.Api.Data.ConsultationRow", b =>
+                {
+                    b.HasOne("University.Api.Data.CourseRow", null)
+                        .WithMany()
+                        .HasForeignKey("CourseRowId")
+                        .OnDelete(DeleteBehavior.SetNull);
+                });
+
             modelBuilder.Entity("University.Api.Data.EnrollmentRow", b =>
                 {
                     b.HasOne("University.Api.Data.CourseRow", "Course")
@@ -122,6 +208,11 @@ namespace University.Api.Migrations
                         .IsRequired();
 
                     b.Navigation("Course");
+                });
+
+            modelBuilder.Entity("University.Api.Data.ConsultationRow", b =>
+                {
+                    b.Navigation("Bookings");
                 });
 
             modelBuilder.Entity("University.Api.Data.CourseRow", b =>
