@@ -9,10 +9,8 @@ public class Assignment
 
     public Assignment(string title, int maxPoints)
     {
-        if (string.IsNullOrWhiteSpace(title))
-            throw new ArgumentException("Assignment title is required.", nameof(title));
-        if (maxPoints <= 0)
-            throw new ArgumentOutOfRangeException(nameof(maxPoints), "Max points must be greater than zero.");
+        ArgumentException.ThrowIfNullOrWhiteSpace(title);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maxPoints);
 
         Title = title;
         MaxPoints = maxPoints;
