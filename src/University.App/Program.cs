@@ -24,3 +24,4 @@ LinqDemo.Run();
 DelegatesDemo.Run();
 ValidationDemo.Run();
 await JsonDemo.RunAsync(config);
+await HttpDemo.RunAsync(config);
