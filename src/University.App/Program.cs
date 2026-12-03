@@ -13,3 +13,4 @@ Console.WriteLine(".NET: 10");
 
 OopDemo.Run();
 ModernCSharpDemo.Run();
+LinqDemo.Run();
