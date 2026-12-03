@@ -3,4 +3,7 @@
     <Project Path="src/University.App/University.App.csproj" />
     <Project Path="src/University.Domain/University.Domain.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/University.Tests/University.Tests.csproj" />
+  </Folder>
 </Solution>
