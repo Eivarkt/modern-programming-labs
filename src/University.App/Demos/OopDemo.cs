@@ -10,14 +10,19 @@ public static class OopDemo
     {
         Console.WriteLine("\n=== Lab 02: OOP domain model ===");
 
-        var programming = new Course("CS-101", "Programming Basics", new PercentageGradingStrategy());
-        var english = new Course("EN-201", "Technical English", new PassFailGradingStrategy());
+        var programming = new Course { Code = new CourseCode("CS", 101), Title = "Programming Basics" };
+        var english = new Course
+        {
+            Code = new CourseCode("EN", 201),
+            Title = "Technical English",
+            GradingStrategy = new PassFailGradingStrategy()
+        };
 
         programming.AddAssignment("Lab 1: Git", 10);
         programming.AddAssignment("Lab 2: OOP", 10);
 
-        var anna = new Student("Anna Shevchenko", "anna@uni.edu");
-        var petro = new Student("Petro Bondar", "petro@uni.edu");
+        var anna = new Student { Name = "Anna Shevchenko", Email = "anna@uni.edu" };
+        var petro = new Student { Name = "Petro Bondar", Email = "petro@uni.edu" };
 
         var annaProgramming = programming.EnrollStudent(anna);
         var petroProgramming = programming.EnrollStudent(petro);
