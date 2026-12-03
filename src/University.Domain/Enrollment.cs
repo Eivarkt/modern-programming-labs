@@ -50,6 +50,16 @@ public class Enrollment
         GradeAssigned?.Invoke(this, new GradeAssignedEventArgs(this, grade, FinalGrade.Value));
     }
 
+    /// <summary>Встановлення збереженого стану під час відновлення з бази (лише для Course).</summary>
+    internal void RestoreState(EnrollmentStatus status, double? finalGrade)
+    {
+        if (finalGrade is < GradeScale.Min or > GradeScale.Max)
+            throw new ArgumentOutOfRangeException(nameof(finalGrade), "Grade must be in range 0..100.");
+
+        Status = status;
+        FinalGrade = finalGrade;
+    }
+
     /// <summary>Завершує навчання: Completed, якщо оцінка прохідна, інакше Failed.</summary>
     public void Complete()
     {

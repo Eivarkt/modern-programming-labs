@@ -35,6 +35,22 @@ public class Course
         return enrollment;
     }
 
+    /// <summary>
+    /// Відновлює раніше збережене зарахування (наприклад, прочитане з бази даних).
+    /// Інкапсуляція не порушується: колекцію все одно змінює лише сам Course.
+    /// </summary>
+    public Enrollment RestoreEnrollment(Guid enrollmentId, Student student, EnrollmentStatus status, double? finalGrade)
+    {
+        ArgumentNullException.ThrowIfNull(student);
+        if (_enrollments.Any(e => e.Id == enrollmentId))
+            throw new InvalidOperationException($"Enrollment {enrollmentId} is already loaded.");
+
+        var enrollment = new Enrollment(student, this) { Id = enrollmentId };
+        enrollment.RestoreState(status, finalGrade);
+        _enrollments.Add(enrollment);
+        return enrollment;
+    }
+
     public void RemoveStudent(Guid studentId)
     {
         var enrollment = _enrollments.FirstOrDefault(e => e.Student.Id == studentId)
