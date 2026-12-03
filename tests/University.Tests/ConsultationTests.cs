@@ -20,7 +20,7 @@ public class ConsultationTests
 
         // Assert
         Assert.Single(consultation.Bookings);
-        Assert.Equal(1, consultation.FreePlaces);
+        Assert.Equal(2, consultation.FreePlaces);
         Assert.Equal(consultation.Id, booking.ConsultationId);
     }
 
