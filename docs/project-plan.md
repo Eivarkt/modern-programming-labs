@@ -27,3 +27,59 @@
 
 Без авторизації, UI, хостингу та мікросервісів. Дані — у локальному SQLite-файлі.
 
+## Модель даних
+
+```
+Course (ЛР №12)  0..1 ──────< Consultation 1 ──────< N ConsultationBooking
+```
+
+```mermaid
+erDiagram
+    COURSES ||--o{ CONSULTATIONS : "optional CourseRowId"
+    CONSULTATIONS ||--o{ CONSULTATION_BOOKINGS : "ConsultationRowId"
+    COURSES {
+        guid Id PK
+        string Department
+        int Number
+        string Title
+    }
+    CONSULTATIONS {
+        guid Id PK
+        string Topic
+        string TeacherName
+        datetime StartsAt
+        int Capacity
+        string Status
+        guid CourseRowId FK
+    }
+    CONSULTATION_BOOKINGS {
+        guid Id PK
+        guid ConsultationRowId FK
+        string StudentName
+        string StudentEmail
+        datetime BookedAt
+    }
+```
+
+## API-маршрути
+
+| Method | Route | Призначення | Тіло запиту | Відповіді |
+|--------|-------|-------------|-------------|-----------|
+| GET | `/consultations` | Список (фільтр `?status=Open`) | — | 200, 400 |
+| GET | `/consultations/{id}` | Одна консультація з записами | — | 200, 404 |
+| POST | `/consultations` | Створити консультацію | `CreateConsultationRequest` | 201, 400 |
+| POST | `/consultations/{id}/bookings` | Записати студента | `CreateBookingRequest` | 201, 400, 404, 409 |
+| POST | `/consultations/{id}/close` | Закрити запис | — | 200, 404, 409 |
+
+```
+POST /consultations
+Request: { "topic": "...", "teacherName": "...", "startsAt": "2026-12-15T14:00:00", "capacity": 10, "courseId": null }
+Success: 201 Created
+Validation error: 400 Bad Request
+
+POST /consultations/{id}/bookings
+Request: { "studentName": "...", "studentEmail": "..." }
+Success: 201 Created
+Validation error: 400 · Not found: 404 · Duplicate / no places / closed: 409 Conflict
+```
+
