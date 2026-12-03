@@ -1,0 +1,76 @@
+@baseUrl = http://localhost:5080
+@courseId = 22222222-2222-2222-2222-222222222222
+# Після POST /enrollments скопіюйте "id" з відповіді сюди:
+@enrollmentId = 00000000-0000-0000-0000-000000000000
+
+### Перевірка, що API працює
+GET {{baseUrl}}/health
+
+### Опис API (OpenAPI)
+GET {{baseUrl}}/openapi/v1.json
+
+### Список курсів (щоб дізнатися courseId)
+GET {{baseUrl}}/courses
+
+### 1. Список зарахувань
+GET {{baseUrl}}/enrollments
+
+### 1a. Фільтр за статусом (додаткове завдання)
+GET {{baseUrl}}/enrollments?status=Active
+
+### 2. Зарахувати студента -> 201 Created
+POST {{baseUrl}}/enrollments
+Content-Type: application/json
+
+{
+  "courseId": "{{courseId}}",
+  "studentName": "Anna Shevchenko",
+  "studentEmail": "anna@uni.edu"
+}
+
+### 2a. Повторне зарахування -> 409 Conflict
+POST {{baseUrl}}/enrollments
+Content-Type: application/json
+
+{
+  "courseId": "{{courseId}}",
+  "studentName": "Anna Shevchenko",
+  "studentEmail": "anna@uni.edu"
+}
+
+### 2b. Порожнє ім'я -> 400 Bad Request
+POST {{baseUrl}}/enrollments
+Content-Type: application/json
+
+{
+  "courseId": "{{courseId}}",
+  "studentName": "",
+  "studentEmail": "empty@uni.edu"
+}
+
+### 3. Одне зарахування за id -> 200 або 404
+GET {{baseUrl}}/enrollments/{{enrollmentId}}
+
+### 4. Призначити оцінку -> 200
+POST {{baseUrl}}/enrollments/{{enrollmentId}}/grade
+Content-Type: application/json
+
+{ "grade": 91 }
+
+### 4a. Оцінка поза діапазоном -> 400
+POST {{baseUrl}}/enrollments/{{enrollmentId}}/grade
+Content-Type: application/json
+
+{ "grade": 150 }
+
+### 5. Завершити навчання -> 200
+POST {{baseUrl}}/enrollments/{{enrollmentId}}/complete
+
+### 5a. Змінити оцінку завершеного зарахування -> 409
+POST {{baseUrl}}/enrollments/{{enrollmentId}}/grade
+Content-Type: application/json
+
+{ "grade": 50 }
+
+### Неіснуючий ресурс -> 404
+GET {{baseUrl}}/enrollments/aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa
