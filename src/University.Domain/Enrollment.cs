@@ -31,10 +31,18 @@ public class Enrollment
     /// </summary>
     public void AssignGrade(double grade, Func<double, double>? bonusPolicy = null)
     {
-        if (grade < GradeScale.Min || grade > GradeScale.Max)
-            throw new ArgumentOutOfRangeException(nameof(grade), "Grade must be in range 0..100.");
+        // 1) перевірка аргументів
+        if (double.IsNaN(grade))
+            throw new ArgumentException("Grade must be a number.", nameof(grade));
+        ArgumentOutOfRangeException.ThrowIfLessThan(grade, GradeScale.Min);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(grade, GradeScale.Max);
+
+        // 2) перевірка стану об'єкта
         if (Status != EnrollmentStatus.Active)
-            throw new InvalidOperationException("Grade can be changed only for an active enrollment.");
+            throw new InvalidOperationException(
+                $"Grade cannot be changed: enrollment is {Status}.");
+
+        // 3) лише після всіх перевірок змінюємо стан і викликаємо подію
 
         double finalGrade = Math.Clamp(bonusPolicy?.Invoke(grade) ?? grade, GradeScale.Min, GradeScale.Max);
         FinalGrade = Math.Round(finalGrade, 1);
