@@ -1,16 +1,18 @@
 namespace University.Domain;
 
 /// <summary>
-/// Зарахування студента на курс. Зберігає оцінку та стан (завершено чи ні).
-/// Створюється лише через Course.EnrollStudent(), тому конструктор internal.
+/// Зарахування студента на курс (entity).
+/// Стан описується enum EnrollmentStatus, оцінка — nullable double.
 /// </summary>
 public class Enrollment
 {
-    public Guid Id { get; } = Guid.NewGuid();
+    public Guid Id { get; init; } = Guid.NewGuid();
     public Student Student { get; }
     public Course Course { get; }
-    public double? Grade { get; private set; }
-    public bool IsCompleted { get; private set; }
+    public EnrollmentStatus Status { get; private set; } = EnrollmentStatus.Active;
+
+    /// <summary>null — оцінку ще не виставлено.</summary>
+    public double? FinalGrade { get; private set; }
 
     internal Enrollment(Student student, Course course)
     {
@@ -20,28 +22,60 @@ public class Enrollment
 
     public void AssignGrade(double grade)
     {
-        if (grade < 0 || grade > 100)
+        if (grade < GradeScale.Min || grade > GradeScale.Max)
             throw new ArgumentOutOfRangeException(nameof(grade), "Grade must be in range 0..100.");
-        if (IsCompleted)
-            throw new InvalidOperationException("Grade of a completed enrollment cannot be changed.");
+        if (Status != EnrollmentStatus.Active)
+            throw new InvalidOperationException("Grade can be changed only for an active enrollment.");
 
-        Grade = grade;
+        FinalGrade = grade;
     }
 
+    /// <summary>Завершує навчання: Completed, якщо оцінка прохідна, інакше Failed.</summary>
     public void Complete()
     {
-        if (IsCompleted)
-            throw new InvalidOperationException("Enrollment is already completed.");
-        if (Grade is null)
-            throw new InvalidOperationException("Enrollment cannot be completed without a grade.");
+        if (Status != EnrollmentStatus.Active)
+            throw new InvalidOperationException($"Enrollment is already {Status}.");
+        if (FinalGrade is null)
+            throw new InvalidOperationException("Enrollment cannot be completed without a final grade.");
 
-        IsCompleted = true;
+        Status = FinalGrade >= GradeScale.PassingGrade ? EnrollmentStatus.Completed : EnrollmentStatus.Failed;
     }
 
-    /// <summary>Результат залежить від стратегії оцінювання курсу (polymorphism).</summary>
+    public void Cancel()
+    {
+        if (Status != EnrollmentStatus.Active)
+            throw new InvalidOperationException($"Enrollment is already {Status}.");
+
+        Status = EnrollmentStatus.Cancelled;
+    }
+
+    // ---------- Pattern matching ----------
+
+    public string GetEnrollmentStatusDescription() => Status switch
+    {
+        EnrollmentStatus.Active => "Студент навчається на курсі",
+        EnrollmentStatus.Completed => "Курс успішно завершено",
+        EnrollmentStatus.Failed => "Курс не складено",
+        EnrollmentStatus.Cancelled => "Зарахування скасовано",
+        _ => "Невідомий статус"
+    };
+
+    public string GetGradeCategory() =>
+        FinalGrade is { } grade ? GradeScale.GetCategory(grade) : "No grade";
+
+    /// <summary>Property pattern: стан + оцінка одночасно.</summary>
+    public string GetAchievement() => this switch
+    {
+        { Status: EnrollmentStatus.Completed, FinalGrade: >= 90 } => "Honors",
+        { Status: EnrollmentStatus.Completed } => "Passed",
+        { Status: EnrollmentStatus.Failed } => "Retake required",
+        { Status: EnrollmentStatus.Active, FinalGrade: null } => "Waiting for grade",
+        _ => "-"
+    };
+
     public string GetResult() =>
-        Grade is null ? "No grade" : Course.GradingStrategy.Evaluate(Grade.Value);
+        FinalGrade is null ? "No grade" : Course.GradingStrategy.Evaluate(FinalGrade.Value);
 
     public override string ToString() =>
-        $"{Student.Name} -> {Course.Code}: {GetResult()}{(IsCompleted ? " [completed]" : "")}";
+        $"{Student.Name} -> {Course.Code}: {GetResult()} [{Status}]";
 }

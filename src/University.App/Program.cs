@@ -12,3 +12,4 @@ Console.WriteLine($"Domain: {DomainInfo.Name}");
 Console.WriteLine(".NET: 10");
 
 OopDemo.Run();
+ModernCSharpDemo.Run();

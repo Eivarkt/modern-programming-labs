@@ -3,33 +3,20 @@ using University.Domain.Grading;
 namespace University.Domain;
 
 /// <summary>
-/// Навчальний курс. Course HAS Enrollments та Assignments (composition).
-/// Внутрішні колекції закриті — змінити їх можна лише через методи курсу.
+/// Навчальний курс (entity). Course HAS Enrollments та Assignments (composition).
 /// </summary>
 public class Course
 {
     private readonly List<Enrollment> _enrollments = [];
     private readonly List<Assignment> _assignments = [];
 
-    public Guid Id { get; } = Guid.NewGuid();
-    public string Code { get; }
-    public string Title { get; }
-    public IGradingStrategy GradingStrategy { get; }
+    public Guid Id { get; init; } = Guid.NewGuid();
+    public required CourseCode Code { get; init; }
+    public required string Title { get; init; }
+    public IGradingStrategy GradingStrategy { get; init; } = new PercentageGradingStrategy();
 
     public IReadOnlyCollection<Enrollment> Enrollments => _enrollments.AsReadOnly();
     public IReadOnlyCollection<Assignment> Assignments => _assignments.AsReadOnly();
-
-    public Course(string code, string title, IGradingStrategy gradingStrategy)
-    {
-        if (string.IsNullOrWhiteSpace(code))
-            throw new ArgumentException("Course code is required.", nameof(code));
-        if (string.IsNullOrWhiteSpace(title))
-            throw new ArgumentException("Course title is required.", nameof(title));
-
-        Code = code;
-        Title = title;
-        GradingStrategy = gradingStrategy ?? throw new ArgumentNullException(nameof(gradingStrategy));
-    }
 
     public Enrollment EnrollStudent(Student student)
     {
@@ -47,8 +34,8 @@ public class Course
     {
         var enrollment = _enrollments.FirstOrDefault(e => e.Student.Id == studentId)
             ?? throw new InvalidOperationException("Student is not enrolled in this course.");
-        if (enrollment.IsCompleted)
-            throw new InvalidOperationException("A completed enrollment cannot be removed.");
+        if (enrollment.Status != EnrollmentStatus.Active)
+            throw new InvalidOperationException("Only an active enrollment can be removed.");
 
         _enrollments.Remove(enrollment);
     }

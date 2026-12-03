@@ -1,22 +1,19 @@
 namespace University.Domain;
 
-/// <summary>Студент — entity з власною identity (Id).</summary>
+/// <summary>Студент — entity, тому залишається class.</summary>
 public class Student
 {
-    public Guid Id { get; } = Guid.NewGuid();
-    public string Name { get; }
-    public string Email { get; }
+    public Guid Id { get; init; } = Guid.NewGuid();
 
-    public Student(string name, string email)
-    {
-        if (string.IsNullOrWhiteSpace(name))
-            throw new ArgumentException("Student name is required.", nameof(name));
-        if (string.IsNullOrWhiteSpace(email) || !email.Contains('@'))
-            throw new ArgumentException("A valid email is required.", nameof(email));
+    /// <summary>required — компілятор змусить задати ім'я під час створення.</summary>
+    public required string Name { get; init; }
 
-        Name = name;
-        Email = email;
-    }
+    public required string Email { get; init; }
 
-    public override string ToString() => $"{Name} <{Email}>";
+    /// <summary>По батькові може бути відсутнім — тому string?.</summary>
+    public string? MiddleName { get; init; }
+
+    public string FullName => MiddleName is null ? Name : $"{Name} {MiddleName}";
+
+    public override string ToString() => $"{FullName} <{Email}>";
 }
