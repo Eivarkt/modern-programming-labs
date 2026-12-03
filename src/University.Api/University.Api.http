@@ -74,3 +74,74 @@ Content-Type: application/json
 
 ### Неіснуючий ресурс -> 404
 GET {{baseUrl}}/enrollments/aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa
+
+###############################################################
+# Міні-проєкт: запис на консультації
+###############################################################
+# Після створення консультації скопіюйте її "id" сюди:
+@consultationId = 00000000-0000-0000-0000-000000000000
+
+### C1. Список консультацій
+GET {{baseUrl}}/consultations
+
+### C1a. Лише відкриті консультації
+GET {{baseUrl}}/consultations?status=Open
+
+### C2. Створити консультацію -> 201
+POST {{baseUrl}}/consultations
+Content-Type: application/json
+
+{
+  "topic": "Підготовка до захисту ЛР №12 (EF Core)",
+  "teacherName": "Двірна О.А.",
+  "startsAt": "2026-12-15T14:00:00",
+  "capacity": 2,
+  "courseId": "{{courseId}}"
+}
+
+### C2a. Некоректна місткість -> 400
+POST {{baseUrl}}/consultations
+Content-Type: application/json
+
+{
+  "topic": "Помилкова консультація",
+  "teacherName": "Двірна О.А.",
+  "startsAt": "2026-12-15T14:00:00",
+  "capacity": 0
+}
+
+### C3. Одна консультація -> 200 / 404
+GET {{baseUrl}}/consultations/{{consultationId}}
+
+### C4. Записати студента -> 201
+POST {{baseUrl}}/consultations/{{consultationId}}/bookings
+Content-Type: application/json
+
+{ "studentName": "Anna Shevchenko", "studentEmail": "anna@uni.edu" }
+
+### C4a. Повторний запис того ж студента -> 409
+POST {{baseUrl}}/consultations/{{consultationId}}/bookings
+Content-Type: application/json
+
+{ "studentName": "Anna Shevchenko", "studentEmail": "anna@uni.edu" }
+
+### C4b. Другий студент -> 201 (місткість 2 вичерпано)
+POST {{baseUrl}}/consultations/{{consultationId}}/bookings
+Content-Type: application/json
+
+{ "studentName": "Petro Bondar", "studentEmail": "petro@uni.edu" }
+
+### C4c. Третій студент -> 409 (перевищення місткості)
+POST {{baseUrl}}/consultations/{{consultationId}}/bookings
+Content-Type: application/json
+
+{ "studentName": "Olena Koval", "studentEmail": "olena@uni.edu" }
+
+### C5. Закрити запис -> 200
+POST {{baseUrl}}/consultations/{{consultationId}}/close
+
+### C5a. Повторне закриття -> 409
+POST {{baseUrl}}/consultations/{{consultationId}}/close
+
+### C6. Неіснуюча консультація -> 404
+GET {{baseUrl}}/consultations/aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa

@@ -7,6 +7,10 @@ public sealed class UniversityDbContext(DbContextOptions<UniversityDbContext> op
     public DbSet<CourseRow> Courses => Set<CourseRow>();
     public DbSet<EnrollmentRow> Enrollments => Set<EnrollmentRow>();
 
+    // Міні-проєкт: запис на консультації
+    public DbSet<ConsultationRow> Consultations => Set<ConsultationRow>();
+    public DbSet<ConsultationBookingRow> ConsultationBookings => Set<ConsultationBookingRow>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<CourseRow>(course =>
@@ -42,6 +46,35 @@ public sealed class UniversityDbContext(DbContextOptions<UniversityDbContext> op
             enrollment.Property(e => e.Status).HasMaxLength(20).IsRequired();
             // Один студент — не більше одного зарахування на курс (страховка на рівні БД)
             enrollment.HasIndex(e => new { e.CourseRowId, e.StudentEmail }).IsUnique();
+        });
+
+        modelBuilder.Entity<ConsultationRow>(consultation =>
+        {
+            consultation.ToTable("Consultations");
+            consultation.HasKey(c => c.Id);
+            consultation.Property(c => c.Topic).HasMaxLength(200).IsRequired();
+            consultation.Property(c => c.TeacherName).HasMaxLength(200).IsRequired();
+            consultation.Property(c => c.Status).HasMaxLength(20).IsRequired();
+
+            consultation.HasOne<CourseRow>()
+                        .WithMany()
+                        .HasForeignKey(c => c.CourseRowId)
+                        .OnDelete(DeleteBehavior.SetNull);
+
+            consultation.HasMany(c => c.Bookings)
+                        .WithOne(b => b.Consultation)
+                        .HasForeignKey(b => b.ConsultationRowId)
+                        .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<ConsultationBookingRow>(booking =>
+        {
+            booking.ToTable("ConsultationBookings");
+            booking.HasKey(b => b.Id);
+            booking.Property(b => b.StudentName).HasMaxLength(200).IsRequired();
+            booking.Property(b => b.StudentEmail).HasMaxLength(200).IsRequired();
+            // Студент не може записатися двічі на ту саму консультацію
+            booking.HasIndex(b => new { b.ConsultationRowId, b.StudentEmail }).IsUnique();
         });
     }
 }
