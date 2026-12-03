@@ -1,3 +1,4 @@
+using University.Domain.Exceptions;
 using University.Domain.Grading;
 
 namespace University.Domain;
@@ -20,10 +21,14 @@ public class Course
 
     public Enrollment EnrollStudent(Student student)
     {
-        if (student is null)
-            throw new ArgumentNullException(nameof(student));
-        if (_enrollments.Any(e => e.Student.Id == student.Id))
-            throw new InvalidOperationException($"{student.Name} is already enrolled in {Code}.");
+        ArgumentNullException.ThrowIfNull(student);
+
+        bool alreadyEnrolled = _enrollments.Any(e =>
+            e.Student.Id == student.Id ||
+            string.Equals(e.Student.Email, student.Email, StringComparison.OrdinalIgnoreCase));
+        if (alreadyEnrolled)
+            throw new DomainRuleViolationException("DuplicateEnrollment",
+                $"{student.Name} is already enrolled in {Code}.");
 
         var enrollment = new Enrollment(student, this);
         _enrollments.Add(enrollment);
